@@ -1,0 +1,107 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Upload</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        select, input[type="file"] { width: 100%; padding: 8px; margin-bottom: 10px; }
+        button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        #result { margin-top: 20px; padding: 10px; border: 1px solid #ddd; min-height: 50px; white-space: pre-wrap; }
+        audio { display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Upload Music</h1>
+
+    <div class="form-group">
+        <label for="category">Category:</label>
+        <select id="category" onchange="document.getElementById('categoryId').value = this.value">
+            <option value="">Select a category</option>
+        </select>
+        <input type="hidden" id="categoryId" value="">
+    </div>
+
+    <div class="form-group">
+        <label for="audioFile">Audio File:</label>
+        <input type="file" id="audioFile" accept="audio/*">
+    </div>
+
+    <button onclick="upload()">Upload</button>
+
+    <div id="result"></div>
+
+    <script>
+        const backendUrl = "http://localhost:5000"; // Backend URL
+
+        // Load categories from backend
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${backendUrl}/categories`);
+                if (!res.ok) throw new Error("Failed to fetch categories");
+                const data = await res.json();
+                const select = document.getElementById("category");
+                data.forEach(c => {
+                    const opt = document.createElement("option");
+                    opt.value = c.id;
+                    opt.innerText = c.name;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error(err);
+                alert("Cannot load categories.! Make sure backend is running on 5000.");
+            }
+        }
+
+        // Upload audio to backend
+        async function upload() {
+            const file = document.getElementById("audioFile").files[0];
+            const categoryId = document.getElementById("categoryId").value;
+            const result = document.getElementById("result");
+
+            // Validation
+            if (!file) { 
+                alert("Please select an audio file"); 
+                return; 
+            }
+            if (!categoryId) { 
+                alert("Please select a category"); 
+                return; 
+            }
+
+            console.log("Selected categoryId:", categoryId);
+
+            const formData = new FormData();
+            formData.append("audio", file);
+            formData.append("category_id", categoryId);  // Changed to match backend expectation
+
+            try {
+                const res = await fetch(`${backendUrl}/tracks`, {
+                    method: "POST",
+                    body: formData
+                });
+                if (!res.ok) throw new Error("Upload failed");
+                const data = await res.json();
+                result.innerHTML = JSON.stringify(data, null, 2);
+
+                // Show audio player
+                if (data.success && data.track.url) {
+                    const audio = document.createElement("audio");
+                    audio.controls = true;
+                    audio.src = `${backendUrl}${data.track.url}`;
+                    result.appendChild(audio);
+                }
+
+            } catch (err) {
+                result.textContent = "❌ Upload failed: " + err.message;
+            }
+        }
+
+        loadCategories(); // Populate dropdown on page load
+    </script>
+</body>
+</html> -->
